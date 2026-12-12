@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<title>Aktivasyon Laboratuvarı · KatmanLab</title>
+<meta name="description" content="Bir MLP'de aktivasyonların özellik uzayını ve karar sınırını nasıl değiştirdiğini etkileşimli grafiklerle incele.">
+<link rel="icon" href="./logo.svg">
+<link rel="preload" as="font" type="font/woff" href="./fonts/inter-400Regular.woff" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="./fonts/inter-700Bold.woff" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./experiments.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a href="#lab" class="brand"><img src="./logo.svg" width="36" height="36" alt=""><span>Katman<b>Lab</b></span></a>
+    <nav aria-label="Bölümler">
+      <a href="#lab" aria-current="page"><i data-i="flask"></i>Laboratuvar</a>
+      <a href="#linear"><i data-i="line"></i>Doğrusal katmanlar</a>
+      <a href="#pca"><i data-i="box"></i>PCA rehberi</a>
+      <a href="#noron" id="moreLabs"><i data-i="grid"></i>Deneyler <b>4</b></a>
+    </nav>
+    <div class="right">
+      <button class="bare" id="help" aria-label="Kullanım rehberi"><i data-i="help"></i><span>Kullanım rehberi</span></button>
+      <span class="divide"></span>
+      <button class="icon" id="theme" aria-label="Koyu temaya geç" title="Koyu temaya geç"><i data-i="moon"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 id="heading">Aktivasyon Laboratuvarı</h1>
+    <p id="subtitle">Bir MLP’nin veriyi katman katman nasıl dönüştürdüğünü keşfet.</p></div>
+    <div class="actions">
+      <button id="reset" class="btn"><i data-i="reset"></i>Sıfırla</button>
+      <button id="compare" class="btn primary"><i data-i="split"></i>Karşılaştır</button>
+    </div>
+  </div>
+  <section id="controls" class="card controls" aria-label="Deney ayarları">
+    <div class="dataset field">
+      <label for="dataset">Veri seti</label>
+      <div class="choice"><svg id="mini" viewBox="0 0 38 26" width="38" height="26" aria-hidden="true"></svg>
+        <select id="dataset" aria-label="Veri seti">
+          <option value="moons">İki hilal</option>
+          <option value="rings">Çemberler</option>
+          <option value="xor">XOR</option>
+          <option value="line">Doğrusal ayrım</option>
+        </select><i data-i="down"></i>
+      </div>
+    </div>
+    <div id="activationField" class="field activation">
+      <span id="actLabel">Aktivasyon fonksiyonu</span>
+      <div id="activations" role="group" aria-labelledby="actLabel"></div>
+    </div>
+    <div class="field depth">
+      <span id="depthLabel">Gizli katman sayısı</span>
+      <div class="stepper" role="group" aria-labelledby="depthLabel">
+        <button class="icon" aria-label="Katman azalt" id="minus"><i data-i="minus"></i></button>
+        <output id="depth">3</output>
+        <button class="icon" aria-label="Katman artır" id="plus"><i data-i="plus"></i></button>
+      </div>
+    </div>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <section id="lab">
+    <article class="card flow">
+      <div class="sectionhead">
+        <h2><i data-i="layers"></i>Katman akışı</h2>
+        <div class="key">
+          <span><b class="dot"></b>Sınıf 0</span>
+          <span><b class="dot orange"></b>Sınıf 1</span>
+          <span class="divide"></span>
+          <label class="toggle"><input type="checkbox" role="switch" checked id="boundary"><i></i>Karar sınırı</label>
+          <button class="icon info" aria-label="Karar sınırları hakkında" data-help="boundary"><i data-i="info"></i></button>
+        </div>
+      </div>
+      <div id="plots" class="plots"></div>
+      <div class="player">
+        <button id="play" class="icon primary" title="Eğitimi oynat" aria-label="Eğitimi oynat"><i data-i="play"></i></button>
+        <label for="epoch">Epoch <strong id="epochNow">200</strong><span> / 200</span></label>
+        <input type="range" min="0" max="200" step="5" value="200" id="epoch" aria-label="Eğitim epoch değeri">
+        <div class="metrics">
+          <span class="metric"><i data-i="target"></i>Doğruluk <strong id="acc"></strong></span>
+          <span class="metric"><i data-i="loss"></i>Kayıp <strong id="loss"></strong></span>
+          <button class="icon info" aria-label="Eğitim metrikleri hakkında" data-help="metrics"><i data-i="info"></i></button>
+        </div>
+      </div>
+    </article>
+    <section class="card sample" id="sample" hidden></section>
+    <div class="bottom">
+      <article class="card func">
+        <div>
+          <h2><i data-i="fn"></i><span id="functionTitle"></span></h2>
+          <p id="functionText"></p>
+          <code id="formula"></code>
+        </div>
+        <div id="curve"></div>
+      </article>
+      <article class="card note">
+        <h2><i data-i="bulb"></i><span id="noteTitle">Grafikleri nasıl okumalı?</span></h2>
+        <p id="insight"></p>
+        <div class="notefooter"><button class="bare accent" data-help="boundary"><i data-i="info"></i>Karar sınırlarını incele</button><a href="#pca" class="accent"><i data-i="box"></i>PCA rehberi</a></div>
+      </article>
+    </div>
+    <section id="discover"></section>
+  </section>
+  <section id="linear" hidden></section>
+  <section id="pca" hidden></section>
+  <section id="experiments" hidden></section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialoghead">
+    <h2 id="dialogTitle"></h2>
+    <button id="close" class="icon" aria-label="Kapat"><i data-i="close"></i></button>
+  </div>
+  <div id="body"></div>
+</dialog>
+<div id="tip" role="status" hidden></div>
+<noscript>Grafikleri görmek için JavaScript’i etkinleştir.</noscript>
+</body>
+</html>
